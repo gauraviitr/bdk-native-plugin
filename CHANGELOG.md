@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.7 (2026-12-26)
+
+- The tool reference says a few things in plainer words, to meet the plugin directory's content check. No tool, rule or guidance changed.
+
 ## 1.0.6 (2026-12-26)
 
 - Written to meet the content check of Anthropic's plugin directory. The files in `plugins/bdk-native/` now say in words what they named before: no web addresses in the skill, its references or the plugin README, no shell or slash commands, no package name, no dotted code names, no settings or key file names, and no wording about adding or retrieving software. Addresses stay only in the link fields of `plugin.json` and in `.mcp.json`. `plugin.json` no longer states `$schema` or an author address.
