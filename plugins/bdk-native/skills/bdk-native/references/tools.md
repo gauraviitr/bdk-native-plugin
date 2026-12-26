@@ -1,6 +1,6 @@
 # BDK Native tools
 
-The MCP server exposes these tools with a `bdk_` prefix. The server's own tool descriptions and schemas are the reference for arguments and are current; these notes add how to read the answers. Arguments are JSON. Errors come back as `{error, error_description?, fix?}`. Every tool can also return `invalid_token` (sign in again through the host), `slow_down` (429, wait `Retry-After`) and a general server error.
+BDK Native's tools have a `bdk_` prefix. Their own descriptions and schemas are the reference for arguments and are current; these notes add how to read the answers. Arguments are JSON. Errors come back as `{error, error_description?, fix?}`. Every tool can also return `invalid_token` (sign in again through the host), `slow_down` (429, wait `Retry-After`) and a general server error.
 
 When a tool call fails in transit, the result holds `error: "upstream_timeout"` or `"upstream_error"`, `outcome: "unknown"`, `current_state` (may be null) and `fix`. Check state and Purchases before retrying anything that changes data.
 
@@ -12,9 +12,9 @@ When a tool call fails in transit, the result holds `error: "upstream_timeout"` 
 
 ## bdk_projects
 
-- Args: `{project_code?}`. Lists projects, or reads one project's status, guide progress, health snapshot, and the stored and effective Android permission settings.
-- With `project_code`, the project's `settings` carry `contacts_enabled_android`, `local_network_enabled_android` and `background_audio_enabled_android` (`true`, `false`, or `null` when not chosen; `null` does not mean On), each with an `_effective` value for what the next Android build does (`contacts_enabled_android_effective` is `null` when that build will first ask the contacts question), `location_precision_android`, `background_location_enabled_android` with its `_effective` value, and the lists `android_answers_missing` and `android_settings_unavailable`.
-- Not a full settings readback, and not the source for purchases. For purchases and rebuilds read `commerce` from `bdk_next`. Don't infer entitlement from `status`, `paid_for_service`, `requested_build`, `build_complete`, `rebuild_credits` or `free_rebuild_expires_at`; on ledger projects these are null with a `commerce_authority_note`.
+- Args: `{project_code?}`. Lists projects, or reads one project's status, guide progress, health snapshot, and the stored and effective Android permission choices.
+- With `project_code`, the answer also carries the project's saved choices: `contacts_enabled_android`, `local_network_enabled_android` and `background_audio_enabled_android` (`true`, `false`, or `null` when not chosen; `null` does not mean On), each with an `_effective` value for what the next Android build does (`contacts_enabled_android_effective` is `null` when that build will first ask the contacts question), `location_precision_android`, `background_location_enabled_android` with its `_effective` value, and the lists `android_answers_missing` and `android_settings_unavailable`.
+- Not a full readback of everything saved, and not the source for purchases. For purchases and rebuilds read `commerce` from `bdk_next`. Don't infer entitlement from `status`, `paid_for_service`, `requested_build`, `build_complete`, `rebuild_credits` or `free_rebuild_expires_at`; on ledger projects these are null with a `commerce_authority_note`.
 - 200: `{projects:[...]}` or `{project:{...}}`.
 - Extra errors: `project_not_found`, `upstream_error`.
 
@@ -54,7 +54,7 @@ When a tool call fails in transit, the result holds `error: "upstream_timeout"` 
   - No purpose, or `purpose: "image"`, checks a general PNG, JPEG or WebP.
   - 200: `{ref, icon_validated, width, height, note}`.
   - Uploading an image does not assign it to a screen.
-- Key-entry hand-off: the same tool can return the portal page and instructions for entering the App Store Connect key, the APNs key, the Firebase service-account key, the OneSignal organization key or the Android keystore (the schema lists the arguments). Give the portal address and instructions to the customer. Never ask for the value in chat.
+- Key-entry hand-off: the same tool can return the portal page and instructions for entering the App Store Connect key, the APNs key, the Firebase key, the OneSignal organization key or the Android keystore (the schema lists the arguments). Give the portal address and instructions to the customer. Never ask for the value in chat.
 - Errors: `project_code_required`, `invalid_request`, `project_not_found`, `ssrf_blocked`, `payload_too_large`, `upstream_error`; image errors (415) `not_an_image`, `invalid_icon_format`, `invalid_icon_dimensions`, `invalid_icon_alpha`; errors (400) when the image cannot be retrieved, including `bad_tls` and `redirect_not_allowed`, each with its own `fix`.
 
 ## bdk_setup_preview
@@ -85,7 +85,7 @@ When a tool call fails in transit, the result holds `error: "upstream_timeout"` 
 ## bdk_build
 
 - Args: `{project_code, action, build_kind?, confirm_build?, confirm_consumes_rebuild?}`. `action` can request a build, read delivery status, or return the delivered build links; the schema lists the values.
-- First build: after explicit approval of the request and the final saved settings, send `action: "request"` with `confirm_build: true`; otherwise `build_unconfirmed` (409).
+- First build: after explicit approval of the request and the final saved choices, send `action: "request"` with `confirm_build: true`; otherwise `build_unconfirmed` (409).
 - Ledger rebuild: `build_kind: "rebuild"` and `confirm_consumes_rebuild: true`. No `free_rebuild` on ledger projects.
 - Request 200 includes `{ok, action, build_kind, patched_fields}`; other metadata in it is not customer copy.
 - `action: "status"` 200: `{project_code, builds}`: delivered history, not the current request (use `bdk_next`).
@@ -101,7 +101,7 @@ When a tool call fails in transit, the result holds `error: "upstream_timeout"` 
 
 ## Signing in
 
-- The MCP server has no sign-in tool. Signing in and reconnecting are done by the host, from its connector or server settings, never by asking the customer for a code in chat.
+- BDK Native has no sign-in tool. Signing in and reconnecting are done by the host, where the customer manages the BDK Native connection, never by asking the customer for a code in chat.
 
 ## Invite tasks
 
