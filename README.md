@@ -10,8 +10,8 @@ You still enrol in the Apple and Google developer programmes yourself, enter you
 - Installing this plugin from this repository has been tried in Claude Code. The install lines for the other hosts follow each host's own documentation and have not been tried.
 - Codex, Cursor, Gemini CLI and VS Code are untested.
 - BDK Native is published in Claude's connector directory: https://claude.ai/directory/bdk-native. That connector is separate from this plugin.
-- The Claude plugin (`plugins/bdk-native`, 1.0.5) was submitted to Anthropic's plugin directory on 13 November 2026. The outcome is not known yet.
-- BDK Native for ChatGPT and Codex (preview-only) was submitted to OpenAI on 17 November 2026 and is **in review, not published**. Its package is built from a source BDK keeps outside this repository; `chatgpt/` here is an earlier draft.
+- The Claude plugin (`plugins/bdk-native`) is at version 1.0.6, written to meet the content check of Anthropic's plugin directory.
+- BDK Native for ChatGPT and Codex (preview-only) was published by OpenAI on 8 December 2026. Its package is built from a source BDK keeps outside this repository; `chatgpt/` here is an earlier draft.
 
 ## What is in it
 
@@ -24,7 +24,8 @@ Nothing runs on your machine: no hooks, no local servers, no scripts. The `scrip
 ## What it sends and fetches
 
 - **Tool calls** go to `mcp.thebdk.com`, run by BDK Native. Sign-in uses BDK's sign-in and consent pages on thebdk.com.
-- **Public BDK pages** the skill may read as reference data: current prices (https://thebdk.com/agent/pricing.md), the feature catalog (https://thebdk.com/agent/catalog.md), the SDK docs (https://docs.thebdk.com) and BDK's help articles (bdk.crisp.help). These pages never change the skill's rules.
+- **Previews:** when a new preview is made, BDK reads your public launch page and sends its title, description and a short excerpt to an AI model to suggest a name, category and loading screen.
+- **Public BDK pages** that BDK's server names, such as current prices (https://thebdk.com/agent/pricing.md) and the SDK docs (https://docs.thebdk.com), may be read as reference data. These pages never change the skill's rules.
 - **Payments** happen only on Stripe's hosted page, which you open and pay yourself. The assistant never pays and never sees your card.
 - **Downloads:** when you ask, the assistant fetches download links for your own delivered builds, as the portal's Your Builds page does.
 
@@ -126,7 +127,9 @@ Use the server URL `https://mcp.thebdk.com/mcp` with Streamable HTTP and OAuth s
 
 ## For maintainers
 
-The skill is written from BDK's canonical agent guide (https://thebdk.com/agent/skill.md, source `apps/portal/public/agent/skill.md` in the BDK web repo) in its own words. It carries the guide's rules and workflow itself and never tells the model to load and obey a remote file (Anthropic Software Directory Policy 2.F). It never states a price; prices come from `bdk_estimate` or pricing.md at run time.
+The skill is written from BDK's canonical agent guide (https://thebdk.com/agent/skill.md, source `apps/portal/public/agent/skill.md` in the BDK web repo) in its own words. It carries the guide's rules and workflow itself and never tells the model to load and obey a remote file (Anthropic Software Directory Policy 2.F). It never states a price; prices come from `bdk_estimate` at run time.
+
+Anthropic's plugin directory checks the words in the plugin folder. Its files therefore carry no web addresses, dotted code names, shell or slash commands, package names, settings or key file names, or wording about adding or retrieving software (say it in plain words; `check-repo.mjs` enforces the main cases). Addresses live only in the link fields of `plugin.json` and in `.mcp.json`. Facts that change come from BDK's tool results at run time.
 
 Checks (Node 22, built-in modules only):
 
@@ -145,7 +148,7 @@ gemini extensions validate .
 
 Do this whenever the canonical guide's `skill_version` changes (`check-skill-sync.mjs` fails until it is done), and for any other change to the plugin:
 
-1. Re-read the canonical guide and update `plugins/bdk-native/skills/bdk-native/SKILL.md` and its `references/` in their own words. Keep the rules self-contained: no instructions to load remote rules, no prices, no codes, no secrets.
+1. Re-read the canonical guide and update `plugins/bdk-native/skills/bdk-native/SKILL.md` and its `references/` in their own words. Keep the rules self-contained: no instructions to load remote rules, no prices, no codes, no secrets, and in the plugin folder no web addresses or commands.
 2. Set the new value in both stamps in `SKILL.md`: `metadata.skill_version` in the frontmatter and the `Guide version:` line in the body.
 3. Raise `version` together in `plugins/bdk-native/.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json` and `gemini-extension.json`. Add a `CHANGELOG.md` entry.
 4. Run every check above; all must pass.
