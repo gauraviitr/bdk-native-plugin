@@ -21,12 +21,12 @@ When a tool call fails in transit, the result holds `error: "upstream_timeout"` 
 ## bdk_next (the loop driver)
 
 - Args: `{project_code?, confirm_product?}`. With no code: 0 projects gives `needs_project`, 1 gives that project, several give `choose_project`.
-- 200 includes `schema_version`, `skill_version`, `project_code`, `app_name`, `state`, `state_version`, `milestones`, `progress`, `next`, `allowed_tools`, `can_request_now`, `blocking_holds`, `recent_activity`, `portal_url`, check data, `commerce` (when relevant), `projects` (for selection) and `sitting_brief` (in the `portal_sitting` state).
+- 200 includes `schema_version`, `skill_version`, `project_code`, `app_name`, `state`, `state_version`, `milestones`, `progress`, `next`, `can_request_now`, `blocking_holds`, `recent_activity`, `portal_url`, check data, `commerce` (when relevant), `projects` (for selection) and `sitting_brief` (in the `portal_sitting` state).
 - `android_check` holds the field-name lists `missing` and `blocked`; while either has entries and the product includes Android, `can_request_now` is false. `android_declarations` lists what the next Android build has on (`contacts`, `precise_location`, `background_location`, `local_network`, `background_audio`): tell the customer Google Play may ask for the matching declaration in Play Console, and never predict approval.
 - `state` and `next` drive the work. `milestones` is a progress summary; status is `complete`, `pending` or `unknown`, and unknown is not complete. The preview milestone does not prove phone testing.
 - `confirm_product`: send the customer's iOS / Android / Both answer here, then read `bdk_next` again and check it matches before `bdk_estimate` or `bdk_checkout`. After purchase a platform change can return `action_not_allowed` (409); don't loop.
 - `can_request_now` is a recommendation. If false, follow `next` first. If true, a request can still be refused; relay it.
-- `allowed_tools` is advisory, not consent and not a full list.
+- The answer also suggests which BDK tools fit the current step. That list is advisory, not consent and not a full list.
 - `commerce` carries `available_build`, `available_rebuild`, `can_request_build`, `can_request_rebuild`, `active_request_id`, `delivered`, `on_hold` and `next_expiry`.
 - Each entry in `blocking_holds` can carry `instructions` that explain the hold. `health_checked_at` says how fresh health data is.
 - Extra errors: `invalid_request`, `project_code_required`, `project_not_found`, `upstream_error`, `action_not_allowed`.
