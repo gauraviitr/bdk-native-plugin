@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.8 (2026-12-26)
+
+- The tool reference describes one more answer field in words instead of by name. No tool, rule or guidance changed.
+
 ## 1.0.7 (2026-12-26)
 
 - The tool reference says a few things in plainer words, to meet the plugin directory's content check. No tool, rule or guidance changed.

@@ -10,7 +10,7 @@ You still enrol in the Apple and Google developer programmes yourself, enter you
 - Installing this plugin from this repository has been tried in Claude Code. The install lines for the other hosts follow each host's own documentation and have not been tried.
 - Codex, Cursor, Gemini CLI and VS Code are untested.
 - BDK Native is published in Claude's connector directory: https://claude.ai/directory/bdk-native. That connector is separate from this plugin.
-- The Claude plugin (`plugins/bdk-native`) is at version 1.0.7, written to meet the content check of Anthropic's plugin directory.
+- The Claude plugin (`plugins/bdk-native`) is at version 1.0.8, written to meet the content check of Anthropic's plugin directory.
 - BDK Native for ChatGPT and Codex (preview-only) was published by OpenAI on 8 December 2026. Its package is built from a source BDK keeps outside this repository; `chatgpt/` here is an earlier draft.
 
 ## What is in it
