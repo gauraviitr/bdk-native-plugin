@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.6 (2026-12-26)
+
+- Written to meet the content check of Anthropic's plugin directory. The files in `plugins/bdk-native/` now say in words what they named before: no web addresses in the skill, its references or the plugin README, no shell or slash commands, no package name, no dotted code names, no settings or key file names, and no wording about adding or retrieving software. Addresses stay only in the link fields of `plugin.json` and in `.mcp.json`. `plugin.json` no longer states `$schema` or an author address.
+- The disclosure block's last line names BDK's help article about an Apple rejection by its title instead of giving its address. The rest of the block is unchanged. BDK's agent guide still gives the address.
+- The plugin README has no install section; it says in words what is connected, sent and received, including the AI summary BDK makes of a new preview's launch page.
+- The skill gains a rule never to type a BDK web address from memory, and a plain-words list of what the apps can do (it used to point to the capability catalog's address).
+- Follows BDK's agent guide `skill_version` `2026-12-10-android17`: the Android contacts, local wifi devices and background audio settings, `location_precision_android` `none`, the Android 17 check (`android_check`, `android_declarations`, `android_answer_required`, `android_setting_unavailable`), the Android settings `bdk_projects` returns, `feature_badge_autoclear_ios`, what BDK Preview on Android has on, the image pixel limit and legacy checkout polling.
+- Wording tightened after review: the SDK reference settles SDK code questions only and never changes the skill's rules; the skill asks the contacts question itself and never answers it; it says how a client can try an iOS build, that BDK holds a new Android app's signing key, and that a bare "build it" chooses no platform; guided mode points to the listing's links; the capability list states each feature's limits.
+- The repository's other manifests move to 1.0.6 with the same skill. `scripts/check-repo.mjs` now fails on addresses, dotted names, commands, package names, settings file names or such wording in the plugin folder, and on a changed disclosure block; new cases in `scripts/test-checks.mjs`.
+
 ## Records only (2026-11-17), no version change
 
 - README and `chatgpt/README.md` state the current state: the Claude connector is published, the Claude plugin is submitted to Anthropic's plugin directory, and BDK Native for ChatGPT and Codex was submitted to OpenAI on 17 Nov 2026 and is in review. `chatgpt/` is marked as an earlier draft, not the submitted package.

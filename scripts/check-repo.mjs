@@ -9,8 +9,10 @@
 // plugin folder holds only what a Claude plugin needs (no scripts, no images,
 // nothing that names an image or font file, no manifest fields outside the
 // plugin spec), because that folder is what Anthropic's plugin directory
-// scans; the skill frontmatter matches its folder, quotes its description and
-// stays within the documented size guidance; no price, secret, personal email,
+// scans, and its text holds no address, command or other wording that
+// directory refuses (the disclosure block is pinned); the skill frontmatter
+// matches its folder, quotes its description and stays within the documented
+// size guidance; no price, secret, personal email,
 // code-shaped string or fetch-and-follow instruction anywhere in the tree.
 // Failure messages name the file, line and kind of problem only; they never
 // print the matched text, so a planted code or secret never reaches a log.
@@ -135,6 +137,53 @@ for (const r of ["README.md", "LICENSE"]) if (!files.includes(`${CLAUDE_DIR}/${r
 // reported the field as another tool's.
 const CLAUDE_FIELDS = ["$schema", "name", "displayName", "version", "description", "author", "homepage", "repository", "license", "keywords", "documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl"];
 for (const k of Object.keys(json[CLAUDE_MANIFEST] ?? {})) if (!CLAUDE_FIELDS.includes(k)) err(`${CLAUDE_MANIFEST}: field "${/^[A-Za-z$][\w$]{0,40}$/.test(k) ? k : "(not shown)"}" is not allowed (keep to ${CLAUDE_FIELDS.join(", ")})`);
+
+// 2c. Wording the plugin directory refuses ("Files with commands or web
+// addresses", 9 Dec 2026). Addresses stay only in the link fields of the Claude
+// manifest and in .mcp.json; relative links from the skill to its reference
+// files are how a skill loads them. The disclosure block is pinned here word
+// for word; it names the help article in words, not by address.
+const DISCLOSURE = [
+  "Store approval is decided by Apple and Google, not by BDK. Common",
+  "rejection reasons include missing in-app account deletion and apps",
+  "that feel like thin websites. This assessment is mine, as your",
+  "assistant, using BDK's published checklist — BDK has not reviewed",
+  "this app, and nothing here is a certification or a prediction of",
+  "store approval. What happens if Apple rejects the app:",
+  "BDK's help article \"What if Apple rejects my app\", on BDK's help site.",
+].join("\n");
+const REFUSED_WORDING = [
+  [/[a-z][a-z0-9+.-]*:\/\//i, "a web or storage address"],
+  [/\b[A-Za-z][\w-]*\.[A-Za-z]{2,}\b/, "a domain, dotted code name or file name"],
+  [/(^|[\s`("'])\.[A-Za-z][A-Za-z0-9]+\b/m, "a file extension or dot file name"],
+  [/(^|[\s`("'])\/[a-z][a-z-]*(?=$|[\s`)"'.,:;])/m, "a slash command or route"],
+  [/\b(install|download)\w*/i, "install or download wording"],
+  [/(^|[\s`])--[a-z]/m, "a command option"],
+  [/```(bash|sh|shell|zsh|console)/, "a shell block"],
+  [/@[a-z0-9-]+\/[a-z0-9-]+/i, "a package name"],
+  [/\$\{?[A-Za-z_]/, "a variable"],
+  [/&#?\w+;/, "a character code"],
+  [/\bhooks?\b/i, "the word the directory reads as a hook"],
+];
+const LINK_FIELDS = ["homepage", "repository", "documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl"];
+function refused(label, t) {
+  for (const [re, what] of REFUSED_WORDING) {
+    const m = t.match(re);
+    if (m) err(`${label}:${lineOf(t, m.index + (m[1] && /\s/.test(m[1]) ? 1 : 0))}: contains ${what} (text not shown)`);
+  }
+}
+for (const r of claudeFiles.filter((x) => x.endsWith(".md") || x === "LICENSE")) {
+  let t = text(`${CLAUDE_DIR}/${r}`);
+  if (/^skills\/[a-z0-9-]+\/SKILL\.md$/.test(r)) {
+    if (!t.includes(`\n${DISCLOSURE}\n`)) err(`${CLAUDE_DIR}/${r}: the disclosure block is missing or changed`);
+    t = t.replace(/\]\(references\/[a-z0-9-]+\.md\)/g, "]");
+  }
+  refused(`${CLAUDE_DIR}/${r}`, t);
+}
+for (const [k, v] of Object.entries(json[CLAUDE_MANIFEST] ?? {})) {
+  if (LINK_FIELDS.includes(k)) continue;
+  for (const [, s] of jsonStrings(v)) refused(`${CLAUDE_MANIFEST} (a field that is not a link field), line`, s);
+}
 
 // 3. One MCP URL for the full plugin (the ChatGPT package has its own, checked by build-chatgpt-zip.mjs).
 const urlOf = {

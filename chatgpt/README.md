@@ -1,6 +1,6 @@
 # ChatGPT plugin: earlier draft of the package
 
-> **Status on 17 November 2026: BDK Native for ChatGPT and Codex is submitted to OpenAI and in review. It is not published yet.** The submitted package was built from a newer source that BDK keeps outside this repository. This folder is the earlier draft of that package, kept for its build checks. It is not what was uploaded: do not upload it.
+> **Status: BDK Native for ChatGPT and Codex was submitted to OpenAI on 17 November 2026 and published on 8 December 2026.** The submitted package was built from a newer source that BDK keeps outside this repository. This folder is the earlier draft of that package, kept for its build checks. It is not what was uploaded: do not upload it.
 
 `package/` is the draft plugin ZIP source in the portable Agent Plugins layout:
 
@@ -34,7 +34,7 @@ This list was "open before any upload" until the submission. What happened to ea
 6. **Domain verification.** Done: the server answers OpenAI's check at `/.well-known/openai-apps-challenge` as plain text.
 7. **Connection test.** Run as a custom MCP server in ChatGPT, then connected in OpenAI's portal, which found both tools and reported no findings.
 
-Still open: OpenAI's review, and publishing after approval.
+OpenAI published the app on 8 December 2026.
 
 ## Known review risks
 

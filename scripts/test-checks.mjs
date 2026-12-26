@@ -234,3 +234,42 @@ test("a host path that no longer points at the skill fails", (t) => {
   assert.equal(repo.code, 1);
   assert.match(repo.out, /gemini-extension\.json: contextFileName must be/);
 });
+
+test("wording the plugin directory refuses fails in the Claude plugin folder, without being printed", (t) => {
+  // Assembled at run time, like the planted codes, so nothing here reads as a real address.
+  for (const [rel, planted, want] of [
+    ["plugins/bdk-native/README.md", S("See https:", "//example.test/page"), /README\.md:\d+: contains a web or storage address/],
+    ["plugins/bdk-native/README.md", S("See example", ".test for more"), /README\.md:\d+: contains a domain, dotted code name or file name/],
+    [CLAUDE_SKILL, S("Run `/", "planted` now"), /SKILL\.md:\d+: contains a slash command or route/],
+    ["plugins/bdk-native/skills/bdk-native/references/tools.md", S("Keep it in ", ".planted"), /tools\.md:\d+: contains a file extension or dot file name/],
+    ["plugins/bdk-native/skills/bdk-native/references/journeys.md", S("Down", "load the planted file"), /journeys\.md:\d+: contains install or download wording/],
+    [CLAUDE_SKILL, S("Use @planted", "/package here"), /SKILL\.md:\d+: contains a package name/],
+  ]) {
+    const dir = copyRepo(t);
+    appendFileSync(join(dir, rel), `\n${planted}\n`);
+    const repo = run(dir, "check-repo.mjs");
+    assert.equal(repo.code, 1);
+    assert.match(repo.out, want);
+    assert.ok(!repo.out.includes(planted), "output repeats the planted text");
+  }
+});
+
+test("an address in a manifest field that is not a link field fails", (t) => {
+  const dir = copyRepo(t);
+  const f = join(dir, CLAUDE_MANIFEST);
+  const j = JSON.parse(readFileSync(f, "utf8"));
+  j.description += S(" See example", ".test.");
+  writeFileSync(f, JSON.stringify(j, null, 2));
+  const repo = run(dir, "check-repo.mjs");
+  assert.equal(repo.code, 1);
+  assert.match(repo.out, /plugin\.json \(a field that is not a link field\), line:\d+: contains a domain/);
+});
+
+test("a changed disclosure block fails", (t) => {
+  const dir = copyRepo(t);
+  const f = join(dir, CLAUDE_SKILL);
+  writeFileSync(f, readFileSync(f, "utf8").replace("BDK has not reviewed", "BDK has reviewed"));
+  const repo = run(dir, "check-repo.mjs");
+  assert.equal(repo.code, 1);
+  assert.match(repo.out, /the disclosure block is missing or changed/);
+});
